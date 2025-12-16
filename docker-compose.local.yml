@@ -1,0 +1,35 @@
+services:
+  frontend:
+    container_name: my_frontend
+    build:
+      context: frontend
+    volumes:
+      - dist:/app/dist
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /app/dist/index.html"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+      
+  nginx:
+    image: nginx:stable
+    ports:
+      - "3000:80"
+    volumes:
+      - dist:/usr/share/nginx/html
+      - ./nginx/nginx.local.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      - app-network
+
+volumes:
+  dist:
+
+networks:
+  app-network:
+    driver: bridge
+
